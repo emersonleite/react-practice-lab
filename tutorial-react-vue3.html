@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Tutorial de React e TypeScript para quem já conhece Vue 3, usando o projeto Sensor Telemetry Dashboard como exemplo.">
+  <title>React para quem conhece Vue 3 — Sensor Telemetry Dashboard</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172033;
+      --muted: #526078;
+      --line: #dce3ed;
+      --paper: #ffffff;
+      --canvas: #f3f6fb;
+      --blue: #2563eb;
+      --blue-soft: #eaf1ff;
+      --green-soft: #e7f8ef;
+      --amber-soft: #fff6df;
+      --code: #101827;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+
+    a { color: var(--blue); }
+
+    .hero {
+      padding: 52px 24px 44px;
+      color: #fff;
+      background: linear-gradient(125deg, #10213e, #1d4ed8 72%, #3988f5);
+    }
+
+    .hero-inner, .layout {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: #c9dcff;
+      font-size: .82rem;
+      font-weight: 750;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 850px;
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      line-height: 1.08;
+      letter-spacing: -.04em;
+    }
+
+    .hero p {
+      max-width: 760px;
+      margin: 18px 0 0;
+      color: #e6efff;
+      font-size: 1.08rem;
+    }
+
+    .badge {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 5px 10px;
+      border: 1px solid #ffffff55;
+      border-radius: 999px;
+      color: #eff6ff;
+      font-size: .85rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+      padding: 28px 0 64px;
+    }
+
+    nav {
+      position: sticky;
+      top: 16px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--paper);
+    }
+
+    nav strong { display: block; margin-bottom: 8px; }
+    nav a {
+      display: block;
+      padding: 5px 0;
+      color: var(--muted);
+      font-size: .91rem;
+      text-decoration: none;
+    }
+    nav a:hover { color: var(--blue); }
+
+    main { min-width: 0; }
+
+    section, .intro-card {
+      margin-bottom: 20px;
+      padding: 26px clamp(18px, 4vw, 34px);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--paper);
+      box-shadow: 0 5px 20px #17203308;
+    }
+
+    h2 { margin: 0 0 12px; font-size: 1.55rem; line-height: 1.25; }
+    h3 { margin: 24px 0 8px; font-size: 1.12rem; }
+    p { margin: 10px 0; }
+    ul, ol { padding-left: 1.35rem; }
+    li { margin: 5px 0; }
+    .muted { color: var(--muted); }
+    .small { font-size: .92rem; }
+
+    .callout {
+      margin: 16px 0;
+      padding: 14px 16px;
+      border-left: 4px solid var(--blue);
+      border-radius: 8px;
+      background: var(--blue-soft);
+    }
+    .callout.good { border-color: #159447; background: var(--green-soft); }
+    .callout.warn { border-color: #d28a00; background: var(--amber-soft); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fbfcfe;
+    }
+    .card h3 { margin-top: 0; }
+
+    pre {
+      overflow-x: auto;
+      margin: 12px 0 18px;
+      padding: 17px;
+      border-radius: 10px;
+      background: var(--code);
+      color: #e6edf7;
+      font: .88rem/1.6 ui-monospace, SFMono-Regular, Consolas, monospace;
+      tab-size: 2;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: .92em;
+    }
+    p code, li code, td code {
+      padding: 2px 5px;
+      border-radius: 5px;
+      background: #eef2f8;
+      color: #24334b;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-size: .94rem;
+    }
+    th, td {
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #f4f7fb; }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin: 18px 0;
+    }
+    .flow div {
+      padding: 13px;
+      border: 1px solid #cbd9f4;
+      border-radius: 10px;
+      background: #f5f8ff;
+      font-size: .9rem;
+    }
+    .flow b { display: block; color: #1d4ed8; }
+
+    details {
+      margin: 10px 0;
+      padding: 12px 15px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fbfcfe;
+    }
+    summary { cursor: pointer; font-weight: 700; }
+
+    footer {
+      padding: 22px;
+      color: var(--muted);
+      text-align: center;
+      font-size: .9rem;
+    }
+
+    @media (max-width: 780px) {
+      .layout { grid-template-columns: 1fr; }
+      nav { position: static; }
+      nav div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 460px) {
+      .flow { grid-template-columns: 1fr; }
+      table { font-size: .84rem; }
+      th, td { padding: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">Guia prático · React + TypeScript</p>
+      <h1>React para quem já conhece Vue 3</h1>
+      <p>Vamos percorrer o dashboard de telemetria deste repositório, traduzindo os conceitos para algo familiar: componentes, props, slots, reatividade, composables e provide/inject.</p>
+      <span class="badge">Leia o JSX como JavaScript que descreve a tela</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav aria-label="Índice do tutorial">
+      <strong>Neste tutorial</strong>
+      <div>
+        <a href="#mapa">1. Mapa do projeto</a>
+        <a href="#jsx">2. JSX sem mistério</a>
+        <a href="#reatividade">3. Estado e renderização</a>
+        <a href="#hooks">4. Hooks ↔ Vue</a>
+        <a href="#monitor">5. SensorMonitor</a>
+        <a href="#async">6. Dados assíncronos</a>
+        <a href="#padroes">7. Outros padrões</a>
+        <a href="#roteamento">8. Roteamento</a>
+        <a href="#faltas">9. O que falta?</a>
+        <a href="#roteiro">10. Roteiro de estudo</a>
+      </div>
+    </nav>
+
+    <main>
+      <div class="intro-card">
+        <h2>Primeiro: a ideia que destrava React</h2>
+        <p>Em Vue, você costuma pensar: “mudo um <code>ref</code> e a tela reativa atualiza”. Em React, pense: <strong>“quando o estado muda, React chama minha função de componente de novo para calcular a próxima tela”</strong>.</p>
+        <div class="callout good"><strong>Não é um template separado:</strong> JSX fica dentro do JavaScript/TypeScript. Chaves <code>{}</code> inserem expressões JavaScript no markup.</div>
+        <p class="muted small">O objetivo aqui não é dizer que um framework é melhor. É traduzir o modelo mental de Vue 3 para o modelo usado por este código.</p>
+      </div>
+
+      <section id="mapa">
+        <h2>1. O que acontece neste projeto?</h2>
+        <p>O app simula telemetria de 10.000 sensores, calcula métricas, filtra sensores críticos e desenha uma lista virtualizada. O caminho principal é:</p>
+        <div class="flow">
+          <div><b><a href="src/main.tsx">main.tsx</a></b>Cria a raiz React e monta o app.</div>
+          <div><b><a href="src/App.tsx">App.tsx</a></b>Busca/simula os dados e compõe o dashboard.</div>
+          <div><b><a href="src/hooks/useTelemetryCache.ts">useTelemetryCache</a></b>Cuida de carregamento, cache e atualização periódica.</div>
+          <div><b><a href="src/components/SensorMonitor/SensorMonitor.tsx">SensorMonitor</a></b>Compartilha filtro e dados com os subcomponentes.</div>
+        </div>
+        <p>Outras peças: <a href="src/components/SensorMonitor/MetricCard.tsx">MetricCard</a> exibe uma métrica; <a href="src/components/SensorMonitor/VirtualizedSensorList.tsx">VirtualizedSensorList</a> renderiza só as linhas próximas ao viewport; <a href="src/hoc/withTelemetryGuard.tsx">withTelemetryGuard</a> envolve o painel com uma verificação de conexão.</p>
+        <div class="callout warn"><strong>É uma demonstração, não um produto conectado:</strong> os dados são aleatórios e gerados localmente em <code>App.tsx</code>. Não há API real, WebSocket ou conexão real com gateway.</div>
+      </section>
+
+      <section id="jsx">
+        <h2>2. JSX: HTML com expressões JavaScript</h2>
+        <p>Vue separa o template e o script no SFC. React normalmente escreve a descrição da interface dentro da função do componente.</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Vue 3</h3>
+            <pre><code>&lt;script setup lang="ts"&gt;
+import { ref } from 'vue'
+const title = ref('Sensores')
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;h2&gt;{{ title }}&lt;/h2&gt;
+&lt;/template&gt;</code></pre>
+          </div>
+          <div class="card">
+            <h3>React + TypeScript</h3>
+            <pre><code>function Heading() {
+  const title = 'Sensores'
+  return &lt;h2&gt;{title}&lt;/h2&gt;
+}</code></pre>
+          </div>
+        </div>
+        <p>O <code>return</code> descreve o que aparece. JSX parece HTML, mas tem algumas regras:</p>
+        <table>
+          <thead><tr><th>Vue/template</th><th>React/JSX</th><th>Exemplo</th></tr></thead>
+          <tbody>
+            <tr><td><code>{{ nome }}</code></td><td><code>{nome}</code></td><td>Inserir um valor.</td></tr>
+            <tr><td><code>@click="salvar"</code></td><td><code>onClick={salvar}</code></td><td>Eventos usam camelCase e recebem uma função.</td></tr>
+            <tr><td><code>v-if="ok"</code></td><td><code>{ok ? ... : ...}</code></td><td>Renderização condicional com JavaScript.</td></tr>
+            <tr><td><code>v-for="item in itens"</code></td><td><code>itens.map(item =&gt; ...)</code></td><td>Lista com um <code>key</code> estável.</td></tr>
+            <tr><td><code>class</code></td><td><code>className</code></td><td>Alguns atributos têm nome diferente.</td></tr>
+            <tr><td><code>&lt;slot /&gt;</code></td><td><code>{children}</code></td><td>Conteúdo aninhado passado pelo componente pai.</td></tr>
+          </tbody>
+        </table>
+        <pre><code>// Lista renderizada em JSX
+{readings.map((sensor) =&gt; (
+  &lt;div key={sensor.id}&gt;
+    {sensor.machineName}: {sensor.temperatureC}°C
+  &lt;/div&gt;
+))}</code></pre>
+        <p>Repare que <code>map</code> é JavaScript normal. A propriedade <code>key</code> ajuda o React a identificar cada item quando a lista muda; ela não fica disponível como uma prop comum dentro do componente.</p>
+      </section>
+
+      <section id="reatividade">
+        <h2>3. Estado: a diferença mais importante</h2>
+        <p>Variáveis locais comuns não são estado reativo. Se você fizer <code>let filtro = 'all'</code> e mudar essa variável, React não sabe que deve redesenhar. Use <code>useState</code> quando uma mudança precisa atualizar a tela.</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Vue 3</h3>
+            <pre><code>const filtro = ref('all')
+filtro.value = 'critical'</code></pre>
+            <p class="small muted">O template acompanha o ref automaticamente.</p>
+          </div>
+          <div class="card">
+            <h3>React</h3>
+            <pre><code>const [filtro, setFiltro] = useState('all')
+setFiltro('critical')</code></pre>
+            <p class="small muted">O setter agenda uma nova renderização do componente.</p>
+          </div>
+        </div>
+        <div class="callout"><strong>Regra de bolso:</strong> estado não é uma caixa que você altera por dentro; é uma entrada da renderização seguinte. Não faça <code>items.push(novoItem)</code>. Crie um novo array, por exemplo <code>setItems(atual =&gt; [...atual, novoItem])</code>.</div>
+        <p>Funções de componente devem ser previsíveis: recebem props/estado, calculam JSX e não fazem requisições nem alteram o DOM diretamente. Efeitos externos vão em <code>useEffect</code>.</p>
+      </section>
+
+      <section id="hooks">
+        <h2>4. Hooks traduzidos para Vue 3</h2>
+        <p>Hooks são funções do React que dão acesso a estado, ciclo de vida e outras capacidades. Chamam-se “hooks” porque conectam uma função de componente ao modelo do React. Devem ser chamados no topo de um componente ou de outro hook, nunca dentro de <code>if</code> ou de um loop.</p>
+        <table>
+          <thead><tr><th>React neste projeto</th><th>Analogia Vue 3</th><th>Para que serve</th></tr></thead>
+          <tbody>
+            <tr><td><code>useState</code></td><td><code>ref</code> / <code>reactive</code></td><td>Estado local que provoca nova renderização quando atualizado.</td></tr>
+            <tr><td><code>useEffect</code></td><td><code>watch</code>, <code>watchEffect</code> e hooks de ciclo de vida</td><td>Sincronizar com algo externo: timer, subscription, DOM ou rede. Retorne uma função para limpar.</td></tr>
+            <tr><td><code>useMemo</code></td><td><code>computed</code></td><td>Guardar o resultado de um cálculo enquanto as dependências não mudarem.</td></tr>
+            <tr><td><code>useRef</code></td><td>Ref de template ou variável persistente não reativa</td><td>Guardar um valor entre renders sem provocar render quando ele muda.</td></tr>
+            <tr><td><code>useCallback</code></td><td>Não tem um equivalente direto comum</td><td>Manter a mesma identidade de uma função entre renders, quando isso for útil.</td></tr>
+            <tr><td><code>useContext</code></td><td><code>inject</code> (com <code>provide</code>)</td><td>Ler um valor compartilhado por componentes ancestrais.</td></tr>
+            <tr><td><code>React.memo</code></td><td>Otimização de componente / <code>v-memo</code> em certos casos</td><td>Pular renderizações quando as props continuam iguais.</td></tr>
+          </tbody>
+        </table>
+        <div class="callout warn"><strong>Analogia, não identidade:</strong> <code>useEffect</code> não é simplesmente “o watch do React”. Use-o para sincronizar com sistemas externos. Para valores derivados de props/estado, calcule durante a renderização; não crie um efeito só para copiar um valor para outro estado.</div>
+        <h3>Estado derivado: parecido com computed</h3>
+        <pre><code>const filteredReadings = useMemo(() =&gt; {
+  if (selectedFilter === 'critical') {
+    return readings.filter((reading) =&gt; reading.status === 'critical')
+  }
+  return readings
+}, [readings, selectedFilter])</code></pre>
+        <p>Isso fica em <code>SensorMonitor.tsx</code>. A lista filtrada deriva de <code>readings</code> e <code>selectedFilter</code>, como um <code>computed</code>. O array no final é a lista de dependências: quando um item muda, React recalcula o resultado.</p>
+        <p class="muted small"><code>useMemo</code> é uma otimização, não uma exigência para toda expressão. Para um cálculo trivial, calcule diretamente.</p>
+      </section>
+
+      <section id="monitor">
+        <h2>5. Lendo o SensorMonitor</h2>
+        <p>O componente recebe dados por props, guarda o filtro localmente e disponibiliza os dois para seus descendentes via Context.</p>
+        <pre><code>const SensorMonitorRoot = ({ readings, children }) =&gt; {
+  const [selectedFilter, setSelectedFilter] = useState('all')
+  const filteredReadings = useMemo(
+    () =&gt; selectedFilter === 'critical'
+      ? readings.filter((r) =&gt; r.status === 'critical')
+      : readings,
+    [readings, selectedFilter]
+  )
+
+  return (
+    &lt;SensorMonitorContext.Provider value={{
+      readings, selectedFilter, setSelectedFilter, filteredReadings
+    }}&gt;
+      &lt;section&gt;{children}&lt;/section&gt;
+    &lt;/SensorMonitorContext.Provider&gt;
+  )
+}</code></pre>
+        <p>Em Vue, isso lembra um componente pai que faz <code>provide()</code> e filhos que fazem <code>inject()</code>. Em React, o par é <code>Context.Provider</code> e <code>useContext()</code>. Assim, componentes intermediários não precisam repassar cada valor por props — isso evita <em>prop drilling</em>.</p>
+        <h3>Compound Components: composição parecida com slots nomeados</h3>
+        <pre><code>&lt;SensorMonitor readings={data}&gt;
+  &lt;SensorMonitor.Header title="Linha A" /&gt;
+  &lt;SensorMonitor.SummaryMetrics /&gt;
+  &lt;SensorListWrapper /&gt;
+&lt;/SensorMonitor&gt;</code></pre>
+        <p>O conteúdo dentro de <code>&lt;SensorMonitor&gt;</code> chega ao componente como <code>children</code>, parecido com slots. Header e SummaryMetrics usam o Context para acessar os dados. No arquivo, <code>Object.assign</code> anexa esses subcomponentes ao componente raiz para criar a API <code>SensorMonitor.Header</code>.</p>
+        <div class="callout">O <code>SensorMonitor</code> expõe <code>Header</code>, <code>SummaryMetrics</code> e <code>useSensorMonitorContext</code>. O filtro crítico é atualizado nos botões de <code>Header</code> e consumido pela lista.</div>
+      </section>
+
+      <section id="async">
+        <h2>6. Hook assíncrono: o composable do projeto</h2>
+        <p><a href="src/hooks/useTelemetryCache.ts"><code>useTelemetryCache</code></a> é um custom hook — a ideia mais próxima de um composable reutilizável do Vue. Ele combina outros hooks e retorna dados e ações para o componente que o chama.</p>
+        <pre><code>const { data, isValidating, error, mutate } = useTelemetryCache(
+  'facility-sp-01-telemetry',
+  fetchIndustrialTelemetry,
+  { staleTimeMs: 5000, pollingIntervalMs: 15000 }
+)</code></pre>
+        <ul>
+          <li><code>useState</code> guarda dados, estado de validação e erro.</li>
+          <li><code>useEffect</code> inicia a busca e configura/limpa o timer de polling.</li>
+          <li><code>useRef</code> conserva a função de busca mais recente sem reiniciar o efeito a cada render.</li>
+          <li><code>useCallback</code> mantém a identidade da função de revalidação conforme suas dependências.</li>
+          <li>Um <code>Map</code> fora do componente mantém cache em memória compartilhado entre instâncias do hook.</li>
+        </ul>
+        <p>O <code>useEffect</code> é parecido com iniciar um watcher/timer em <code>onMounted</code> e cancelá-lo em <code>onUnmounted</code>. A função retornada pelo efeito é a limpeza:</p>
+        <pre><code>useEffect(() =&gt; {
+  const id = setInterval(atualizar, pollingIntervalMs)
+  return () =&gt; clearInterval(id)
+}, [atualizar, pollingIntervalMs])</code></pre>
+        <p><code>mutate</code> força atualização quando clicamos em “Forçar Atualização”. A busca do projeto aguarda 300 ms e gera valores aleatórios; não chama um servidor.</p>
+      </section>
+
+      <section id="padroes">
+        <h2>7. Outros conceitos presentes</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Props e tipos</h3>
+            <p><code>SensorReading</code>, <code>MetricCardProps</code> e <code>WithTelemetryGuardProps</code> descrevem os formatos aceitos. Props são a entrada do componente, como props em Vue; em TypeScript, interfaces ajudam a verificar os usos.</p>
+          </div>
+          <div class="card">
+            <h3>React.memo</h3>
+            <p><code>MetricCard</code> usa <code>React.memo</code>. É uma otimização para evitar renderizações se suas props não mudaram superficialmente. Não é necessário envolver todo componente com memo.</p>
+          </div>
+          <div class="card">
+            <h3>Virtualização</h3>
+            <p><code>VirtualizedSensorList</code> calcula quais linhas estão visíveis e só cria esses elementos, em vez de colocar os 10.000 sensores no DOM de uma vez. É uma técnica de performance, não um hook específico.</p>
+          </div>
+          <div class="card">
+            <h3>HOC</h3>
+            <p><code>withTelemetryGuard</code> recebe um componente e devolve outro com uma checagem de conexão/planta. HOC significa <em>Higher-Order Component</em>; é um padrão de composição, não um recurso exclusivo da linguagem.</p>
+          </div>
+        </div>
+        <p><code>React.StrictMode</code> em <a href="src/main.tsx">main.tsx</a> ajuda a encontrar efeitos colaterais em desenvolvimento. Alguns ciclos de renderização/efeitos podem ocorrer mais de uma vez no modo de desenvolvimento; não significa necessariamente que produção fará a mesma coisa.</p>
+      </section>
+
+      <section id="roteamento">
+        <h2>8. Roteamento: React Router e Vue Router</h2>
+        <p>Este projeto ainda não tem rotas. Para uma aplicação SPA com Vite, uma opção comum é <strong>React Router</strong>. A instalação atual usa o pacote <code>react-router</code>; não é necessário instalar nada globalmente nem no Windows.</p>
+        <h3>Instalar dentro do container</h3>
+        <p>Com o serviço <code>app</code> rodando, abra um terminal no Windows e execute:</p>
+        <pre><code>docker compose exec app npm install react-router</code></pre>
+        <p>Se estiver usando o VS Code com <strong>Dev Containers: Reopen in Container</strong>, também pode abrir o terminal integrado do container e executar:</p>
+        <pre><code>npm install react-router</code></pre>
+        <p>Isso adiciona a dependência ao <code>package.json</code> deste projeto. Não instale <code>react-router-dom</code> junto: muitos tutoriais antigos usam esse nome, mas a documentação atual usa <code>react-router</code>.</p>
+
+        <h3>1. Coloque o BrowserRouter na raiz</h3>
+        <p>Em <a href="src/main.tsx">main.tsx</a>, envolva o app com <code>BrowserRouter</code>. Ele acompanha a URL do navegador e disponibiliza o roteador para os componentes descendentes.</p>
+        <pre><code>import { BrowserRouter } from 'react-router';
+
+ReactDOM.createRoot(document.getElementById('root')!).render(
+  &lt;React.StrictMode&gt;
+    &lt;BrowserRouter&gt;
+      &lt;App /&gt;
+    &lt;/BrowserRouter&gt;
+  &lt;/React.StrictMode&gt;
+);</code></pre>
+
+        <h3>2. Crie um componente para uma nova página</h3>
+        <p>Para este exemplo, crie <code>src/pages/AboutPage.tsx</code>. Uma rota aponta para um componente React, então a página é uma função que retorna JSX:</p>
+        <pre><code>export function AboutPage() {
+  return (
+    &lt;section&gt;
+      &lt;h2&gt;Sobre o monitor&lt;/h2&gt;
+      &lt;p&gt;Painel de demonstração de telemetria industrial.&lt;/p&gt;
+    &lt;/section&gt;
+  );
+}</code></pre>
+
+        <h3>3. Conecte as rotas em App.tsx</h3>
+        <p>Em <a href="src/App.tsx">App.tsx</a>, importe o roteador e a nova página. Mova o <code>GuardedDashboard</code> que já existe para a rota <code>/</code>; assim, ele não aparece também quando a URL é <code>/sobre</code>.</p>
+        <pre><code>import { Link, Route, Routes } from 'react-router';
+import { AboutPage } from './pages/AboutPage';
+
+export function App() {
+  return (
+    &lt;main style={{ maxWidth: 960, margin: '32px auto' }}&gt;
+      &lt;h1&gt;Sensor Telemetry Dashboard&lt;/h1&gt;
+
+      &lt;nav&gt;
+        &lt;Link to="/"&gt;Dashboard&lt;/Link&gt;{' | '}
+        &lt;Link to="/sobre"&gt;Sobre&lt;/Link&gt;
+      &lt;/nav&gt;
+
+      &lt;Routes&gt;
+        &lt;Route
+          path="/"
+          element={&lt;GuardedDashboard
+            isConnected={true}
+            facilityId="PLANTA-SP-01"
+          /&gt;}
+        /&gt;
+        &lt;Route path="/sobre" element={&lt;AboutPage /&gt;} /&gt;
+        &lt;Route path="*" element={&lt;p&gt;Página não encontrada&lt;/p&gt;} /&gt;
+      &lt;/Routes&gt;
+    &lt;/main&gt;
+  );
+}</code></pre>
+        <p><code>Routes</code> escolhe a rota que corresponde à URL. Cada <code>Route</code> associa um <code>path</code> a um elemento React. O caminho <code>*</code> funciona como uma página “não encontrada”. Para cada nova tela, crie um componente e adicione outro <code>Route</code>.</p>
+        <table>
+          <thead><tr><th>Vue Router</th><th>React Router</th></tr></thead>
+          <tbody>
+            <tr><td><code>createRouter({ routes })</code></td><td><code>&lt;Routes&gt;</code> com várias <code>&lt;Route&gt;</code></td></tr>
+            <tr><td><code>&lt;RouterLink to="/sobre"&gt;</code></td><td><code>&lt;Link to="/sobre"&gt;</code></td></tr>
+            <tr><td><code>&lt;RouterView /&gt;</code></td><td>A rota correspondente selecionada dentro de <code>&lt;Routes&gt;</code></td></tr>
+            <tr><td>Rota filha com layout</td><td>Rota aninhada; o layout renderiza <code>&lt;Outlet /&gt;</code> no lugar do conteúdo filho</td></tr>
+          </tbody>
+        </table>
+        <div class="callout good"><strong>Resumo mental:</strong> Vue Router costuma centralizar um array de configuração; neste exemplo React, os caminhos e os elementos ficam declarados em JSX. <code>Link</code> navega sem recarregar a página inteira, como <code>RouterLink</code>.</div>
+        <p class="muted small">A instalação, por si só, não cria páginas: ainda é preciso envolver a aplicação com <code>BrowserRouter</code> e declarar as rotas. Veja também o <a href="https://reactrouter.com/start/declarative/installation">guia oficial de instalação do React Router</a>.</p>
+      </section>
+
+      <section id="faltas">
+        <h2>9. O que falta neste projeto?</h2>
+        <p>O projeto mostra algumas ideias de React, mas não pretende cobrir o ecossistema inteiro. Em particular, ainda não tem:</p>
+        <ul>
+          <li><strong>Roteamento:</strong> não há páginas/rotas com React Router.</li>
+          <li><strong>Formulários e inputs controlados:</strong> o filtro usa botões; não há exemplo de formulário nem de equivalente a <code>v-model</code>.</li>
+          <li><strong>API real:</strong> sem <code>fetch</code> de backend, autenticação, WebSocket ou estados de reconexão reais.</li>
+          <li><strong>Biblioteca de dados assíncronos:</strong> o cache foi escrito para demonstração; não usa TanStack Query ou SWR.</li>
+          <li><strong>Testes:</strong> não há testes de componentes, hooks ou integração.</li>
+          <li><strong>Tratamento de erros do React:</strong> o HOC verifica props, mas não é um Error Boundary e não captura erros de renderização.</li>
+          <li><strong>Web Worker:</strong> não há worker no código atual; o processamento dos dados simulados ocorre no thread principal.</li>
+          <li><strong>Store global dedicado:</strong> não há Redux/Zustand. Para este exemplo, props e Context são suficientes.</li>
+        </ul>
+        <div class="callout warn"><strong>Nota sobre a documentação antiga:</strong> ela mencionava <code>AlertList</code>, <code>SensorMonitor.Metrics</code> e <code>src/utils/telemetryWorker.ts</code>. Esses itens não existem na implementação atual. O componente de métricas chama-se <code>SensorMonitor.SummaryMetrics</code>.</div>
+        <p>Isso não quer dizer que todos esses itens precisem ser adicionados. Eles são próximos tópicos para aprender quando surgir uma necessidade concreta.</p>
+      </section>
+
+      <section id="roteiro">
+        <h2>10. Roteiro prático para aprender com este código</h2>
+        <ol>
+          <li>Em <code>App.tsx</code>, siga <code>data</code> desde o custom hook até <code>&lt;SensorMonitor readings={data}&gt;</code>. Identifique o que é prop e o que é estado.</li>
+          <li>Clique em “Críticos” e acompanhe: <code>setSelectedFilter</code> atualiza estado → o componente renderiza de novo → <code>filteredReadings</code> muda → a lista recebe novas props.</li>
+          <li>Compare <code>SummaryMetrics</code> com <code>MetricCard</code>: um lê Context e calcula; o outro só recebe props e apresenta.</li>
+          <li>Adicione uma busca por nome: crie um estado <code>query</code>, um input controlado com <code>value</code>/<code>onChange</code> e derive a lista filtrada. Analogia: <code>v-model</code> + <code>computed</code>.</li>
+          <li>Inspecione o efeito de polling em <code>useTelemetryCache</code>: identifique quando começa, quais valores são dependências e como o intervalo é limpo.</li>
+          <li>Depois, crie testes para o filtro ou experimente uma biblioteca de query. Evite adicionar memoização ou estado global sem conseguir explicar o problema que resolve.</li>
+        </ol>
+        <details>
+          <summary>Mini glossário Vue → React</summary>
+          <table>
+            <tbody>
+              <tr><th>Single File Component</th><td>Função de componente + JSX, normalmente em <code>.tsx</code>.</td></tr>
+              <tr><th>Props</th><td>Props passadas como atributos JSX; filhos vão em <code>children</code>.</td></tr>
+              <tr><th>ref/reactive</th><td>Normalmente <code>useState</code> para estado que atualiza a tela.</td></tr>
+              <tr><th>computed</th><td>Expressão derivada; <code>useMemo</code> se o cálculo precisar ser memorizado.</td></tr>
+              <tr><th>watch/onMounted</th><td><code>useEffect</code> para sincronização externa, com limpeza no retorno.</td></tr>
+              <tr><th>provide/inject</th><td><code>Context.Provider</code> e <code>useContext</code>.</td></tr>
+              <tr><th>composable</th><td>Custom hook com nome começando em <code>use</code>.</td></tr>
+              <tr><th>slot</th><td><code>children</code> ou props que recebem componentes/elementos.</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </section>
+
+      <section>
+        <h2>Uma frase para guardar</h2>
+        <p><strong>Componente React é uma função que recebe props, lê estado por hooks e retorna JSX.</strong> Quando o estado muda, React chama a função de novo; Context compartilha valores pela árvore e efeitos cuidam de sincronizar com o mundo externo.</p>
+        <p class="muted small">Documentação oficial para continuar: <a href="https://react.dev/learn">React — Learn</a> e <a href="https://react.dev/reference/react">React — API Reference</a>.</p>
+      </section>
+    </main>
+  </div>
+
+  <footer>Sensor Telemetry Dashboard · Tutorial de React para quem conhece Vue 3</footer>
+</body>
+</html>
